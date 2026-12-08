@@ -43,7 +43,7 @@ function critical() {
         html = html.replace(tag, () => `<style>${css}</style>`);
         delete bundle[name];
       }
-      const fonts = Object.keys(bundle).filter(n => /(dm-sans-latin-opsz-normal|gloock-latin-400-normal).*\.woff2$/.test(n));
+      const fonts = Object.keys(bundle).filter(n => /(dm-sans-latin-opsz-normal|gloock-latin-400-normal).*\.woff2$/.test(n)).sort();
       const preloads = fonts.map(f => `<link rel="preload" as="font" type="font/woff2" href="./${f}" crossorigin>`).join("");
       const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
       const csp = ["default-src 'self'", `script-src 'self' ${hashes.join(" ")}`, "style-src 'self' 'unsafe-inline'",
