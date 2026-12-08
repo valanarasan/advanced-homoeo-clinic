@@ -10,17 +10,21 @@ const SRC = path.resolve(root, "../assets/img");
 const OUT = path.resolve(root, "public/img");
 const WIDTHS = [480, 800, 1200, 1600, 2400, 3840];
 
-const photos = ["signboard", "clinic-front", "doctor-face", "doctor-portrait", "doctor-wide", "entrance", "lobby", "lobby-wide"];
+const ALL = ["signboard", "clinic-front", "doctor-face", "doctor-portrait", "doctor-wide", "entrance", "lobby", "lobby-wide"];
+// ONLY=doctor-face npm run images  regenerates one photo and keeps the rest of the manifest
+const photos = process.env.ONLY ? ALL.filter(n => process.env.ONLY.split(",").includes(n)) : ALL;
 
 await mkdir(OUT, { recursive: true });
-const manifest = {};
+let manifest = {};
+if (process.env.ONLY) { try { manifest = JSON.parse(await (await import("node:fs/promises")).readFile(path.resolve(root, "img-manifest.json"), "utf8")); } catch {} }
 
 for (const name of photos) {
   const src = `${SRC}/${name}-4k.jpg`;
   const img = sharp(src, { failOn: "none" });
   const { width, height } = await img.metadata();
   const { dominant } = await img.stats();
-  const widths = [...new Set([...WIDTHS.filter(w => w < width), width])];
+  const extra = name === "doctor-face" ? [160, 320] : [];   // the round avatars are only 46-52 px wide
+  const widths = [...new Set([...extra, ...WIDTHS.filter(w => w < width), width])];
   for (const w of widths) {
     const r = sharp(src).resize({ width: w, withoutEnlargement: true }).withMetadata({ orientation: undefined });
     await r.clone().avif({ quality: w > 2000 ? 58 : 52, effort: 6 }).toFile(`${OUT}/${name}-${w}.avif`);
@@ -32,6 +36,7 @@ for (const name of photos) {
   console.log(name, width + "x" + height, widths.join(","));
 }
 
+if (!process.env.ONLY) {
 // logo: square app icons + header sizes
 const logo = `${SRC}/logo-4k.png`;
 for (const w of [96, 192, 384, 512]) {
@@ -44,5 +49,6 @@ await sharp(logo).resize(180, 180, { fit: "contain", background: "#ffffff" }).fl
 // social card
 await sharp(`${SRC}/clinic-front-4k.jpg`).resize(1200, 630, { fit: "cover" }).jpeg({ quality: 80, mozjpeg: true }).toFile(`${OUT}/og.jpg`);
 
+}
 await writeFile(path.resolve(root, "img-manifest.json"), JSON.stringify(manifest, null, 2));
 console.log("done");

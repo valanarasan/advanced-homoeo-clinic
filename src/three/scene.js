@@ -1,28 +1,36 @@
 /* The 3D layer: a stethoscope hanging on a thread beside the chat, a capsule that flies in as an
-   "attachment", and globules that become a beating heart. Loaded lazily after the page is interactive. */
+   "attachment", and globules that become a beating heart.
+   Performance: the scene is built across several frames (no long tasks), shaders compile off the main thread
+   where supported, and frames are drawn only while something moves (scroll, pointer, a heartbeat, the intro sway).
+   When nothing changes the loop stops completely. */
 import * as THREE from "three";
 import { studio, stethoscope, capsule, globules, shapes } from "./models.js";
 import { lerp, range, smooth, ease, reduced } from "../clinic.js";
 
-export function start(canvas, TH) {
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+
+export async function start(canvas, TH) {
   const mobile = innerWidth < 1100;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   // Retina and 4K screens render at 2x CSS pixels: a 1920px-wide canvas draws 3840px.
-  let dpr = Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2);
+  let dpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.shadowMap.enabled = !mobile;   // phones: no shadow pass, half the GPU work per frame
+  renderer.shadowMap.type = THREE.VSMShadowMap;
 
   const scene = new THREE.Scene();
+  await nextFrame();
   scene.environment = studio(renderer); scene.environmentIntensity = 1;
+  await nextFrame();
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, 0, 16);
 
   // key light casts a soft shadow onto the page wallpaper through a transparent shadow catcher
   const key = new THREE.DirectionalLight(0xfff3e4, 2.2); key.position.set(-5, 7, 9); key.castShadow = true;
   const sm = mobile ? 1024 : 2048;
   Object.assign(key.shadow.camera, { left: -15, right: 15, top: 9, bottom: -9, near: 1, far: 40 });
-  key.shadow.mapSize.set(sm, sm); key.shadow.radius = 10; key.shadow.blurSamples = 20; key.shadow.bias = -.0004;
+  key.shadow.mapSize.set(sm, sm); key.shadow.radius = mobile ? 8 : 10; key.shadow.blurSamples = mobile ? 12 : 20; key.shadow.bias = -.0004;
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xcfeee6, .7); fill.position.set(6, -2, 5); scene.add(fill);
   const rimR = new THREE.PointLight(0xff4a5a, 14, 30); rimR.position.set(8, 4, -3); scene.add(rimR);
@@ -31,6 +39,7 @@ export function start(canvas, TH) {
 
   // stethoscope on a thread from the top of the screen
   const hang = new THREE.Group(); scene.add(hang);
+  await nextFrame();
   const steth = stethoscope({ accent: 0xd3202f });
   steth.position.set(.45, .35, 0); hang.add(steth);
   const threadCol = 0x2b2b2d;
@@ -38,6 +47,7 @@ export function start(canvas, TH) {
   thread.castShadow = true; hang.add(thread);
   const knot = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), new THREE.MeshPhysicalMaterial({ color: threadCol, roughness: .4, clearcoat: .6 })); hang.add(knot);
 
+  await nextFrame();
   const cap = capsule(); cap.rotation.order = "XZY"; scene.add(cap);
   const N = mobile ? 220 : 450;
   const glob = globules(N, { radius: .055 }); scene.add(glob);
@@ -45,10 +55,17 @@ export function start(canvas, TH) {
   glob.layouts.heart = shapes.heart(N, 1);
 
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-  addEventListener("resize", fit); fit();
+  fit();
+  await nextFrame();
+  // compile shaders one material per frame (scene lights included), so no single task blocks input
+  const seen = new Set();
+  const pending = []; scene.traverse(o => { if (o.isMesh && !seen.has(o.material)) { seen.add(o.material); pending.push(o); } });
+  for (const o of pending) { renderer.compile(o, camera, scene); await nextFrame(); }
+  // upload textures one per frame so the first real frame has nothing heavy left to do
+  const texes = new Set(); scene.traverse(o => { const m = o.material; if (m) for (const k of ["map", "roughnessMap", "bumpMap", "normalMap"]) if (m[k]) texes.add(m[k]); });
+  for (const tx of texes) { renderer.initTexture(tx); await nextFrame(); }
 
   let mx = 0, my = 0, rem = 0, rest = 0;
-  addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
 
   // layout in CSS pixels, so the 3D sits in the gutters and never on the chat column
   function lay(w, h) {
@@ -90,21 +107,32 @@ export function start(canvas, TH) {
     }
   }
 
-  const t0 = performance.now();
-  let raf = 0, visible = !document.hidden;
-  document.addEventListener("visibilitychange", () => { visible = !document.hidden; if (visible && !raf) { lastNow = 0; raf = requestAnimationFrame(frame); } });
+  /* render on demand: wake(ms) keeps frames coming for that long; the scene clock only advances while awake,
+     so motion resumes smoothly instead of jumping */
+  let raf = 0, awakeUntil = 0, t = 0, prevNow = 0, lastBeat = TH.beatAt;
+  const wake = (ms = 1200) => {
+    awakeUntil = Math.max(awakeUntil, performance.now() + ms);
+    if (!raf && !document.hidden) { prevNow = 0; lastNow = 0; raf = requestAnimationFrame(frame); }
+  };
+  TH.wake = wake;
+  addEventListener("resize", () => { fit(); wake(600); });
+  addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; wake(900); }, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(600); });
 
   function frame(now) {
-    raf = 0; if (!visible) return;
+    raf = 0;
+    if (document.hidden) return;
+    t += prevNow ? Math.min(now - prevNow, 50) / 1000 : 0; prevNow = now;
+    if (TH.beatAt !== lastBeat) { lastBeat = TH.beatAt; awakeUntil = Math.max(awakeUntil, now + 2400); }
     // phones: once the chat is over the 3D band is faded out, so stop drawing it
-    if (innerWidth < 1100 && document.documentElement.classList.contains("past") && canvas.classList.contains("ready")) { lastNow = 0; raf = requestAnimationFrame(frame); return; }
+    if (innerWidth < 1100 && document.documentElement.classList.contains("past") && canvas.classList.contains("ready")) return;
     adapt(now);
-    const t = (now - t0) / 1000;
     const w = innerWidth, h = innerHeight, L = lay(w, h);
     const wpp = 2 * Math.tan(camera.fov * Math.PI / 360) * camera.position.z / h;
     const X = px => (px - w / 2) * wpp, Y = py => (h / 2 - py) * wpp;
     const k = reduced ? 1 : .1;
     rem = lerp(rem, TH.remedy, k); rest = lerp(rest, TH.rest, k);
+    const settling = Math.abs(rem - TH.remedy) > .0005 || Math.abs(rest - TH.rest) > .0005;
     const dt = (performance.now() - TH.beatAt) / 1000, env = dt < 2 ? 1 - dt / 2 : 0;
 
     // stethoscope steps aside while the capsule has the stage
@@ -141,7 +169,7 @@ export function start(canvas, TH) {
     camera.position.x = lerp(camera.position.x, mx * .25, .05); camera.position.y = lerp(camera.position.y, -my * .18, .05); camera.lookAt(camera.position.x * .5, camera.position.y * .5, 0);
     renderer.render(scene, camera);
     if (!canvas.classList.contains("ready")) canvas.classList.add("ready");
-    raf = requestAnimationFrame(frame);
+    if (settling || now < awakeUntil) raf = requestAnimationFrame(frame);
   }
-  raf = requestAnimationFrame(frame);
+  wake(reduced ? 300 : 7000);   // the intro sway settles in about 7 s, then the loop sleeps
 }

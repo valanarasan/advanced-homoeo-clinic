@@ -8,7 +8,8 @@ import { mountReviews } from "./reviews.js";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const html = document.documentElement;
 // Shared with the 3D layer: scroll progress of the remedy chapter and the last "beat".
-const TH = { remedy: 0, rest: 0, beatAt: -1e9, chapter: 0 };
+const TH = { remedy: 0, rest: 0, beatAt: -1e9, chapter: 0, wake: null };
+const beat = () => { TH.beatAt = performance.now(); TH.wake?.(2400); };
 
 /* header "last seen" line from live hours */
 const st = status(), hs = $("#hs");
@@ -66,8 +67,8 @@ $("#lbX").addEventListener("click", () => lb.close());
 lb.addEventListener("click", e => { if (e.target === lb || e.target.tagName === "FIGURE") lb.close(); });
 
 /* sticky input bar → WhatsApp */
-$("#bar").addEventListener("submit", e => { e.preventDefault(); const v = $("#barIn").value.trim(); TH.beatAt = performance.now(); open(wa(v || "Hello Dr. Ramya, I'd like to book a consultation at Advanced Homoeo Clinic."), "_blank", "noopener"); });
-$("form[data-composer]").addEventListener("submit", () => TH.beatAt = performance.now());
+$("#bar").addEventListener("submit", e => { e.preventDefault(); const v = $("#barIn").value.trim(); beat(); open(wa(v || "Hello Dr. Ramya, I'd like to book a consultation at Advanced Homoeo Clinic."), "_blank", "noopener"); });
+$("form[data-composer]").addEventListener("submit", beat);
 
 wire();
 
@@ -101,10 +102,12 @@ function setChapter(ch) {
   navBtns.forEach((b, i) => { b.classList.toggle("on", i + 1 === ch); b.toggleAttribute("aria-current", i + 1 === ch); });
   mcap.innerHTML = ch ? `Chapter ${String(ch).padStart(2, "0")}<b>${titles[ch]}</b>` : `Prologue<b>Your first consultation</b>`;
 }
-let hdr = 58;
+let hdr = 58, listH = 0;
+new ResizeObserver(([e]) => { const h = e.borderBoxSize?.[0]?.blockSize ?? e.target.offsetHeight; if (h !== listH) { listH = h; req(); } }).observe(list);
 const readHdr = () => { hdr = parseFloat(getComputedStyle(html).getPropertyValue("--hdr")) || 58; };
 function update() {
   const h = innerHeight, mob = innerWidth < 1100;
+  TH.wake?.(1200);
   if (isStatic()) {
     const r = attach.getBoundingClientRect();
     TH.remedy = clamp((h * .8 - r.top) / (h * .6)); TH.rest = clamp((h * .2 - r.top) / (h * .6));
@@ -116,8 +119,9 @@ function update() {
   const tr = track.getBoundingClientRect();
   const p = clamp(-tr.top / unit(), 0, TOTAL);
   const fwd = p > lastP; lastP = p;
+  const trBottom = tr.bottom;
   html.classList.toggle("moved", p > .25);
-  html.classList.toggle("past", tr.bottom < h * .7);
+  html.classList.toggle("past", trBottom < h * .7);
   let clinicShown = 0, typingFor = null, ch = 0;
   items.forEach(el => {
     const on = p >= el._at;
@@ -131,7 +135,7 @@ function update() {
   for (let i = items.length - 1; i >= 0; i--) { const el = items[i]; if (!el.classList.contains("on")) continue; if (el.dataset.from === "clinic") seenClinic = true; if (el.dataset.from === "you") el.classList.toggle("read", seenClinic); }
   if (typingFor) { list.insertBefore(typing, typingFor); typing.classList.add("on"); typing.classList.toggle("rec", !!typingFor.dataset.rec); hs.textContent = typingFor.dataset.rec ? "recording audio…" : "typing…"; hs.classList.add("typing"); }
   else { typing.classList.remove("on"); hs.textContent = baseLine; hs.classList.remove("typing"); }
-  if (clinicShown > lastClinic && !first) { TH.beatAt = performance.now(); const a = $("#hava"); a.classList.remove("thump"); void a.offsetWidth; a.classList.add("thump"); }
+  if (clinicShown > lastClinic && !first) { beat(); const a = $("#hava"); a.classList.remove("thump"); requestAnimationFrame(() => a.classList.add("thump")); }
   lastClinic = clinicShown; first = false;
   setChapter(ch);
   TH.remedy = range(p, RS, RE); TH.rest = range(p, RE, RE + 2);
@@ -139,10 +143,11 @@ function update() {
   // fill from the top like a new chat, then keep the latest message above the composer
   const bottom = h - (mob || html.classList.contains("at-end") ? 84 : 24);
   const topMin = mob ? hdr + h * .3 + 10 : 84;
-  const lh = list.offsetHeight, y = Math.min(topMin, bottom - lh);
+  const y = Math.min(topMin, bottom - listH);
   colw.classList.toggle("full", y < topMin - 2);
   list.style.transform = `translate3d(0,${y}px,0)`;
 }
+// (the ResizeObserver above calls req() asynchronously, after this line has run)
 let raf = 0; const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
 addEventListener("scroll", req, { passive: true });
 addEventListener("resize", () => { readHdr(); size(); req(); });
@@ -161,11 +166,28 @@ const setRating = (r, n) => { $$("[data-rating]").forEach(el => el.textContent =
 const rvIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { rvIO.disconnect(); mountReviews(rvRoot, setRating); } }, { rootMargin: "1200px 0px" });
 rvIO.observe(rvRoot);
 
-/* ---------------- 3D layer: loaded after the page is interactive ---------------- */
-function webgl() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } }
+/* ---------------- 3D layer ----------------
+   Never competes with the first paint: three.js loads after the page is idle, or at the first scroll/touch/
+   pointer move if that comes sooner. Devices without a hardware GPU (software WebGL renders every frame on the CPU
+   and would make scrolling lag) get the illustrated fallback instead. */
+function gpu() {
+  try {
+    const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl");
+    if (!gl) return "none";
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(name)) ? "software" : "hardware";
+  } catch { return "none"; }
+}
+let booted = false;
 function boot3D() {
-  if (!webgl()) return html.classList.add("no3d");
+  if (booted) return; booted = true;
+  TRIGGERS.forEach(t => removeEventListener(t, boot3D));
+  if (gpu() !== "hardware") return html.classList.add("no3d");
   import("./three/scene.js").then(m => m.start($("#stage"), TH)).catch(e => { console.warn("3D unavailable, showing the illustrated fallback", e); html.classList.add("no3d"); });
 }
-const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
-if (document.readyState === "complete") idle(boot3D, { timeout: 1500 }); else addEventListener("load", () => idle(boot3D, { timeout: 1500 }), { once: true });
+const TRIGGERS = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown", "wheel"];
+TRIGGERS.forEach(t => addEventListener(t, boot3D, { passive: true, once: true }));
+const idle = window.requestIdleCallback || (f => setTimeout(f, 1)), afterLoad = () => setTimeout(() => idle(boot3D, { timeout: 2500 }), 1200);
+if (document.readyState === "complete") afterLoad(); else addEventListener("load", afterLoad, { once: true });
