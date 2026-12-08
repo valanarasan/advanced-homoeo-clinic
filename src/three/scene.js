@@ -31,11 +31,12 @@ export function start(canvas, TH) {
 
   // stethoscope on a thread from the top of the screen
   const hang = new THREE.Group(); scene.add(hang);
-  const steth = stethoscope({ tubing: 0x0a4a42, accent: 0xd3202f });
+  const steth = stethoscope({ accent: 0xd3202f });
   steth.position.set(.45, .35, 0); hang.add(steth);
-  const thread = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1, 12), new THREE.MeshStandardMaterial({ color: 0x128c7e, roughness: .7 }));
+  const threadCol = 0x2b2b2d;
+  const thread = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1, 12), new THREE.MeshStandardMaterial({ color: threadCol, roughness: .7 }));
   thread.castShadow = true; hang.add(thread);
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), new THREE.MeshPhysicalMaterial({ color: 0x128c7e, roughness: .4, clearcoat: .6 })); hang.add(knot);
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), new THREE.MeshPhysicalMaterial({ color: threadCol, roughness: .4, clearcoat: .6 })); hang.add(knot);
 
   const cap = capsule(); cap.rotation.order = "XZY"; scene.add(cap);
   const N = mobile ? 220 : 450;

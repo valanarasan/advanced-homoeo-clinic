@@ -33,7 +33,8 @@ export function studio(renderer) {
 }
 
 /* --- Stethoscope: stainless binaurals, silicone ear tips, PVC tubing, dual-head chest piece --- */
-export function stethoscope({ tubing = 0x0a4a42, accent = 0xd3202f } = {}) {
+// Clean, gently curved lines with satin black tubing.
+export function stethoscope({ tubing = 0x0b0b0c, accent = 0xd3202f } = {}) {
   // micro texture for the tubing so it does not read as perfect CG plastic
   const grain = canvasTex(512, 64, (g, w, h) => { const id = g.createImageData(w, h); for (let i = 0; i < id.data.length; i += 4) { const v = 118 + rnd() * 20; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } g.putImageData(id, 0, 0); }, false);
   grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(60, 2);
@@ -51,7 +52,7 @@ export function stethoscope({ tubing = 0x0a4a42, accent = 0xd3202f } = {}) {
   });
 
   const M = {
-    tube: new THREE.MeshPhysicalMaterial({ color: tubing, roughness: .3, roughnessMap: grain, bumpMap: grain, bumpScale: .35, clearcoat: .85, clearcoatRoughness: .14, sheen: .25, sheenColor: 0x9fe0d2 }),
+    tube: new THREE.MeshPhysicalMaterial({ color: tubing, roughness: .36, roughnessMap: grain, bumpMap: grain, bumpScale: .18, clearcoat: .55, clearcoatRoughness: .22, sheen: .35, sheenRoughness: .45, sheenColor: 0x6a6d70 }),
     tip: new THREE.MeshPhysicalMaterial({ color: 0x202224, roughness: .62, sheen: .6, sheenRoughness: .5, sheenColor: 0x707478 }),
     steel: new THREE.MeshPhysicalMaterial({ color: 0xdfe2e6, metalness: 1, roughness: .12, anisotropy: .5 }),
     chrome: new THREE.MeshPhysicalMaterial({ color: 0xf1f3f6, metalness: 1, roughness: .05, clearcoat: .5, clearcoatRoughness: .04 }),
@@ -59,7 +60,8 @@ export function stethoscope({ tubing = 0x0a4a42, accent = 0xd3202f } = {}) {
     rubber: new THREE.MeshPhysicalMaterial({ color: 0x141516, roughness: .48, sheen: .35, sheenColor: 0x5a5e62 }),
     dia: new THREE.MeshPhysicalMaterial({ map: dia, roughness: .42, clearcoat: .6, clearcoatRoughness: .25 })
   };
-  const tube = (pts, r, mat, seg = 280, radial = 40) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", .5), seg, r, radial, false), mat);
+  // centripetal splines never overshoot, so the curves stay clean and even
+  const tube = (pts, r, mat, seg = 280, radial = 40) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), seg, r, radial, false), mat);
   const lathe = (pts, seg = 200) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
   const smoothLathe = (pts, n = 120, seg = 160) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(n).map(p => new THREE.Vector2(Math.max(0, p.x), p.y)), seg);
   const UP = V(0, 1, 0);
@@ -69,18 +71,18 @@ export function stethoscope({ tubing = 0x0a4a42, accent = 0xd3202f } = {}) {
   const tipGeo = smoothLathe([[0, 0], [.05, 0], [.056, .03], [.062, .06], [.088, .085], [.108, .13], [.116, .19], [.11, .245], [.09, .285], [.06, .31], [.03, .318], [0, .305]]);
   const ferruleGeo = new THREE.CylinderGeometry(.078, .078, .12, 64);
   [-1, 1].forEach(s => {
-    const ear = new THREE.CatmullRomCurve3([V(.6 * s, 2.6, .34), V(.86 * s, 2.34, .14), V(.99 * s, 1.7, .02), V(.82 * s, .98), V(.5 * s, .56)], false, "catmullrom", .5);
+    const ear = new THREE.CatmullRomCurve3([V(.56 * s, 2.62, .3), V(.86 * s, 2.3, .12), V(.94 * s, 1.62, .02), V(.78 * s, .96), V(.5 * s, .56)], false, "centripetal");
     model.add(mesh(new THREE.TubeGeometry(ear, 220, .036, 40, false), M.steel));
     const start = ear.getPoint(0), out = ear.getTangent(0).negate();
     const tip = mesh(tipGeo, M.tip); tip.position.copy(start).addScaledVector(out, -.04); tip.quaternion.setFromUnitVectors(UP, out); model.add(tip);
     const fp = ear.getPoint(.61), ft = ear.getTangent(.61);
     const fer = mesh(ferruleGeo, M.chrome); fer.position.copy(fp); fer.quaternion.setFromUnitVectors(UP, ft); model.add(fer);
     const sl = [.62, .72, .84, .95, 1].map(t => ear.getPoint(t));
-    model.add(tube([...sl, V(.3 * s, .3), V(.08 * s, .02), V(0, -.3), V(0, -.6)], .068, M.tube, 200));
+    model.add(tube([...sl, V(.27 * s, .12), V(.07 * s, -.3), V(0, -.6)], .068, M.tube, 200));
   });
   // Y-junction sleeve and the single lumen down to the chest piece
   const yj = mesh(new THREE.CylinderGeometry(.088, .082, .2, 64), M.tube); yj.position.set(0, -.45, 0); model.add(yj);
-  model.add(tube([V(0, -.5), V(0, -1.05), V(-.12, -1.65, .05), V(.2, -2.28, .16), V(.86, -2.42, .3), V(1.22, -2.02, .42), V(1.25, -1.62, .46)], .075, M.tube, 360));
+  model.add(tube([V(0, -.5), V(0, -1.2), V(.06, -1.9, .06), V(.36, -2.34, .18), V(.86, -2.4, .32), V(1.2, -2.08, .43), V(1.25, -1.62, .46)], .075, M.tube, 360));
 
   // chest piece stem and collar
   model.add(tube([V(1.25, -1.66, .46), V(1.25, -1.5, .475), V(1.25, -1.36, .49)], .046, M.chrome, 24, 32));
