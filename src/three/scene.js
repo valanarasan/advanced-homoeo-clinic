@@ -1,10 +1,10 @@
 /* The 3D layer: a stethoscope hanging on a thread beside the chat, a capsule that flies in as an
-   "attachment", and globules that become a beating heart.
+   "attachment" and releases globules that form a heart, then both vanish and a red heart takes over and keeps beating.
    Performance: the scene is built across several frames (no long tasks), shaders compile off the main thread
    where supported, and frames are drawn only while something moves (scroll, pointer, a heartbeat, the intro sway).
    When nothing changes the loop stops completely. */
 import * as THREE from "three";
-import { studio, stethoscope, capsule, globules, shapes } from "./models.js";
+import { studio, stethoscope, capsule, globules, shapes, heart } from "./models.js";
 import { lerp, range, smooth, ease, reduced } from "../clinic.js";
 
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -53,6 +53,8 @@ export async function start(canvas, TH) {
   const glob = globules(N, { radius: .055 }); scene.add(glob);
   glob.layouts.in = shapes.insideCapsule(N, cap);
   glob.layouts.heart = shapes.heart(N, 1);
+  await nextFrame();
+  const red = heart(); red.visible = false; scene.add(red);
 
   const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   fit();
@@ -77,7 +79,7 @@ export async function start(canvas, TH) {
         from: { x: w + gw * .5, y: h * .2 },
         cap: { x: gx, y: h * .56, L: Math.min(gw * .4, h * .25) },
         heart: { x: gx, y: h * .62, S: Math.min(gw * .58, h * .34) },
-        rest: { x: gx - gw * .1, y: h * .84, S: Math.min(gw * .34, h * .2) }
+        rest: { x: gx - gw * .16, y: h * .78, S: Math.min(gw * .34, h * .2) }
       };
     }
     const hdr = 58, bh = h * .3, cy = hdr + bh * .52;
@@ -90,6 +92,7 @@ export async function start(canvas, TH) {
       rest: { x: w * .42, y: cy + bh * .1, S: Math.min(w * .34, bh * .6) }
     };
   }
+  const pop = x => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;   // ease-out with a small overshoot
   const mixP = (a, b, t) => { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; };
   const capM = new THREE.Matrix4(), heartM = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), eul = new THREE.Euler();
 
@@ -157,19 +160,33 @@ export async function start(canvas, TH) {
     cap.updateMatrixWorld(true);
     capM.copy(cap.halves.bot.matrixWorld);
 
-    // globules leave the capsule, become a heart beside the chat, then settle lower and keep beating
-    const H = mixP(L.heart, L.rest, smooth(rest));
-    const hs = H.S * wpp / 2 * (1 + .07 * env * Math.max(0, Math.sin(dt * 9)));
-    pos.set(X(H.x), Y(H.y), .3); eul.set(0, Math.sin(t * .5) * .25, 0); q.setFromEuler(eul); scl.setScalar(hs);
+    // globules leave the capsule and form a heart; as the capsule leaves they draw in and vanish with it
+    // the heart starts moving to its resting spot as it appears, so it clears the stethoscope swinging back
+    const H = mixP(L.heart, L.rest, smooth(Math.min(1, rest + .85 * range(rem, .88, 1))));
+    const hs = H.S * wpp / 2;
+    pos.set(X(H.x), Y(H.y), .3); eul.set(0, Math.sin(t * .5) * .25, 0); q.setFromEuler(eul); scl.setScalar(hs * (1 - .45 * out));
     heartM.compose(pos, q, scl);
-    const kk = range(rem, .36, .9);
-    glob.visible = rem > .25;
-    if (glob.visible) glob.pose("in", "heart", kk, t, { visible: kk, space: { A: capM, B: heartM }, float: kk > .02 ? .05 : 0, arc: 1.2, stagger: .6 });
+    const kk = range(rem, .36, .82);
+    glob.visible = rem > .25 && out < .999;
+    if (glob.visible) glob.pose("in", "heart", kk, t, { visible: kk * (1 - out), space: { A: capM, B: heartM }, float: kk > .02 ? .05 : 0, arc: 1.2, stagger: .6 });
+
+    // the red heart grows where the globules were, then settles lower and keeps beating (harder when the clinic replies)
+    const hk = range(rem, .88, 1);
+    red.visible = hk > .001;
+    if (red.visible) {
+      red.position.set(X(H.x), Y(H.y) - .05 * hs, .3);
+      red.scale.setScalar(hs * .6 * (reduced ? hk : pop(hk)));
+      red.rotation.set(.12 + my * .2, Math.sin(t * .5) * .3 + mx * .5, -.06);
+      red.pulse(reduced ? 0 : t, env);
+    }
 
     camera.position.x = lerp(camera.position.x, mx * .25, .05); camera.position.y = lerp(camera.position.y, -my * .18, .05); camera.lookAt(camera.position.x * .5, camera.position.y * .5, 0);
+    // while only the heartbeat moves, reuse the last shadow map: the beat is small and the shadow pass is the costly part
+    const beating = red.visible && !reduced, busy = settling || now < awakeUntil;
+    renderer.shadowMap.autoUpdate = busy || !beating;
     renderer.render(scene, camera);
     if (!canvas.classList.contains("ready")) canvas.classList.add("ready");
-    if (settling || now < awakeUntil) raf = requestAnimationFrame(frame);
+    if (busy || beating) raf = requestAnimationFrame(frame);
   }
   wake(reduced ? 300 : 7000);   // the intro sway settles in about 7 s, then the loop sleeps
 }

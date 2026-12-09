@@ -169,3 +169,46 @@ export function globules(n = 400, { radius = .055, color = 0xfbfaf6 } = {}) {
   };
   return im;
 }
+
+/* --- Heart: a smooth, glossy red heart from Taubin's implicit surface
+   (x² + 9/4·d² + y² − 1)³ − x²·y³ − 9/80·d²·y³ = 0  (y up, d depth), ~2.1 tall, centred on the origin.
+   Each vertex of a dense sphere is pushed out along its ray to the surface; normals come from the field's gradient. */
+export function heart({ color = 0xc4122f } = {}) {
+  const F = (x, y, z) => { const a = x * x + 2.25 * z * z + y * y - 1; return a * a * a - x * x * y * y * y - .1125 * z * z * y * y * y; };
+  const geo = new THREE.SphereGeometry(1, 144, 108);
+  const p = geo.attributes.position, nr = geo.attributes.normal, d = new THREE.Vector3(), e = 1e-4;
+  for (let i = 0; i < p.count; i++) {
+    d.fromBufferAttribute(p, i).normalize();
+    let lo = 0, hi = 2;
+    for (let r = .03; r < 2; r += .03) { if (F(d.x * r, d.y * r, d.z * r) > 0) { hi = r; break; } lo = r; }
+    for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (F(d.x * m, d.y * m, d.z * m) > 0) hi = m; else lo = m; }
+    const r = (lo + hi) / 2, x = d.x * r, y = d.y * r, z = d.z * r;
+    p.setXYZ(i, x, y, z);
+    const gx = F(x + e, y, z) - F(x - e, y, z), gy = F(x, y + e, z) - F(x, y - e, z), gz = F(x, y, z + e) - F(x, y, z - e), gl = Math.hypot(gx, gy, gz);
+    if (gl > 1e-12) nr.setXYZ(i, gx / gl, gy / gl, gz / gl); else nr.setXYZ(i, d.x, d.y, d.z);
+  }
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox, c = bb.getCenter(new THREE.Vector3()), s = 2.1 / (bb.max.y - bb.min.y);
+  geo.translate(-c.x, -c.y, -c.z); geo.scale(s, s, s);
+
+  // fine surface grain so the gloss breaks up like a real lacquered object, not plastic
+  const grain = canvasTex(512, 512, (g, w, h) => { const im = g.createImageData(w, h); for (let i = 0; i < im.data.length; i += 4) { const v = 120 + rnd() * 30; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); }, false);
+  grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(6, 4);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color, roughness: .3, roughnessMap: grain, bumpMap: grain, bumpScale: .15,
+    clearcoat: 1, clearcoatRoughness: .08, sheen: .5, sheenRoughness: .45, sheenColor: 0xff7a7a,
+    emissive: 0x7a0414, emissiveIntensity: .06
+  });
+  const body = mesh(geo, mat);
+  const g = new THREE.Group(); g.add(body);
+  // lub-dub: a strong beat then a softer one, ~72 bpm. boost (0..1) adds a stronger thump when the clinic replies.
+  const wave = ph => Math.exp(-(((ph - .07) / .05) ** 2)) + .6 * Math.exp(-(((ph - .27) / .055) ** 2));
+  g.pulse = (time, boost = 0) => {
+    const b = wave((time * 1.2) % 1), k = .05 + .07 * boost;
+    body.scale.set(1 + k * b * 1.1, 1 + k * b * .8, 1 + k * b * 1.15);
+    mat.emissiveIntensity = .06 + b * (.22 + .35 * boost);
+    return b;
+  };
+  g.pulse(0);
+  return g;
+}
