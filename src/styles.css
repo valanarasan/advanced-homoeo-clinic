@@ -152,6 +152,7 @@ html.static .hint,html.moved .hint{opacity:0}
 .cap{padding:6px 8px 4px;font-size:15px}
 .album{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .album .ph{aspect-ratio:3/4}
+.album.four .ph{aspect-ratio:1/1}
 /* rich cards */
 .card-h{font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--teal);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 4px}
 .btns{display:flex;border-top:1px solid #e9edef;margin:8px -10px -8px -11px}

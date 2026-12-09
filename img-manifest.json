@@ -109,5 +109,33 @@
     ],
     "color": "rgb(168,168,152)",
     "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQBACdASoYAA4APu1iqk2ppaQiMAgBMB2JZwDA3BuuTblNpN+y5N0WwAD+Xc+QLQS71KQQkIHraP299RnFXxeYBxuNsdH33Or3PKe9fidQWeWvBThe2QtlOPrsAA=="
+  },
+  "lobby-seats": {
+    "width": 3840,
+    "height": 2160,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400,
+      3840
+    ],
+    "color": "rgb(248,248,248)",
+    "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACwAwCdASoYAA4ALrV2u12jqampiYC0SgCdAC1mEGPIJNTG/IRBUAD+4ovey2mSF9XOmrfFA5k+d9d8Eg5lqMYfJjBH9s9advWPLP5qmaP03siQQ1gTiHVJSHdnVUB4AAA="
+  },
+  "exam-room": {
+    "width": 3840,
+    "height": 2880,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400,
+      3840
+    ],
+    "color": "rgb(184,184,168)",
+    "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwBACdASoYABIAPu1oqk8ppiOiMBgIATAdiWcAxNgNcRpW9FIC2NCDqDwWlxvfPSAA/usFakVGYatI13cx9sr4ZbHNNngG8ZfFNUtu1RaXn2ydgc0L3zw9U87jDPVgxYrz6IAA"
   }
 }

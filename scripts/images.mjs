@@ -6,11 +6,11 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.dirname(fileURLToPath(import.meta.url)) + "/..";
-const SRC = path.resolve(root, "../assets/img");
+const SRC = path.resolve(root, "../Final design/assets/img");
 const OUT = path.resolve(root, "public/img");
 const WIDTHS = [480, 800, 1200, 1600, 2400, 3840];
 
-const ALL = ["signboard", "clinic-front", "doctor-face", "doctor-portrait", "doctor-wide", "entrance", "lobby", "lobby-wide"];
+const ALL = ["signboard", "clinic-front", "doctor-face", "doctor-portrait", "doctor-wide", "entrance", "lobby", "lobby-wide", "lobby-seats", "exam-room"];
 // ONLY=doctor-face npm run images  regenerates one photo and keeps the rest of the manifest
 const photos = process.env.ONLY ? ALL.filter(n => process.env.ONLY.split(",").includes(n)) : ALL;
 
