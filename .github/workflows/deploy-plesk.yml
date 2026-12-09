@@ -1,0 +1,77 @@
+name: Deploy to HostingRaja (Plesk)
+
+# Manual only: Actions tab → "Deploy to HostingRaja (Plesk)" → Run workflow.
+# Builds the site and uploads it over FTP to the domain's folder on the Plesk server.
+# Only files that changed since the last deploy are uploaded (a small state file on the server tracks them);
+# files this workflow never uploaded, such as Plesk's App_Data and .user.ini, are never touched.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   PLESK_FTP_SERVER     FTP host name from Plesk (Websites & Domains → FTP Access / Connection Info)
+#   PLESK_FTP_USERNAME   FTP user name
+#   PLESK_FTP_PASSWORD   FTP password
+#   GOOGLE_PLACES_API_KEY  optional, refreshes the Google reviews before the build
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Folder on the server (the domain's document root), ending with /"
+        default: "advancedhomoeoclinic.com/"
+        required: true
+      protocol:
+        description: "ftps is encrypted; use ftp only if ftps fails to connect"
+        type: choice
+        options: [ftps, ftp]
+        default: ftps
+      certificate:
+        description: "strict checks the FTP server's certificate; loose accepts a certificate made out to another name"
+        type: choice
+        options: [strict, loose]
+        default: strict
+      dry_run:
+        description: "Dry run: list what would change, upload nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plesk-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Refresh Google reviews (rated 3 stars and above)
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: npm run reviews
+      - run: npm run build
+      - name: Check the build
+        run: |
+          test -f dist/index.html && test -f dist/web.config
+          echo "Files to deploy: $(find dist -type f ! -name '*.map' | wc -l)"
+      - name: Upload to Plesk over FTP
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.PLESK_FTP_SERVER }}
+          username: ${{ secrets.PLESK_FTP_USERNAME }}
+          password: ${{ secrets.PLESK_FTP_PASSWORD }}
+          protocol: ${{ inputs.protocol }}
+          security: ${{ inputs.certificate }}
+          local-dir: ./dist/
+          server-dir: ${{ inputs.folder }}
+          dry-run: ${{ inputs.dry_run }}
+          exclude: |
+            **/*.map
+          log-level: standard
+          timeout: 120000

@@ -31,3 +31,11 @@ Setup (once):
 3. Actions → "Build and deploy to GitHub Pages" → Run workflow.
 
 Google returns at most 5 reviews per request; the script asks for "most relevant" and "newest" and merges them.
+
+## Deploy to HostingRaja (Plesk)
+
+The live site, advancedhomoeoclinic.com, runs on a Windows (IIS) Plesk server. `public/web.config` registers the file types IIS doesn't know (.avif, .webmanifest, .woff2) and sets caching and security headers.
+
+To deploy, go to **Actions → Deploy to HostingRaja (Plesk) → Run workflow**. The workflow builds the site and uploads the changed files over FTP into `advancedhomoeoclinic.com/`. Tick *Dry run* to see what would change without uploading anything.
+
+One-time setup: add the repository secrets `PLESK_FTP_SERVER`, `PLESK_FTP_USERNAME` and `PLESK_FTP_PASSWORD`. Find the values in Plesk under **Websites & Domains → FTP Access** (or Connection Info). If FTPS reports a certificate name mismatch, run the workflow with *certificate: loose*, or with *protocol: ftp* as a last resort.
