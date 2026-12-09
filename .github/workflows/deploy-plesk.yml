@@ -1,7 +1,7 @@
 name: Deploy to HostingRaja (Plesk)
 
 # Manual only: Actions tab → "Deploy to HostingRaja (Plesk)" → Run workflow.
-# Builds the site and uploads it over FTP to the domain's folder on the Plesk server.
+# Builds the site and uploads it over FTP to the domain's folder on the Plesk server (the FTP login starts there).
 # Only files that changed since the last deploy are uploaded (a small state file on the server tracks them);
 # files this workflow never uploaded, such as Plesk's App_Data and .user.ini, are never touched.
 #
@@ -15,8 +15,8 @@ on:
   workflow_dispatch:
     inputs:
       folder:
-        description: "Folder on the server (the domain's document root), ending with /"
-        default: "advancedhomoeoclinic.com/"
+        description: "Folder on the server, relative to where the FTP login starts. ./ = the login's own folder (this FTP user starts inside the site's folder)"
+        default: "./"
         required: true
       protocol:
         description: "ftps is encrypted; use ftp only if ftps fails to connect"
