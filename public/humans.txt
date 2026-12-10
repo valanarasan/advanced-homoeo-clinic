@@ -1,0 +1,10 @@
+/* TEAM */
+Design and development: Valan Arasan
+Email: avalanarasan@gmail.com
+GitHub: https://github.com/valanarasan
+LinkedIn: https://www.linkedin.com/in/valan-arasan/
+Location: Bengaluru, India
+
+/* SITE */
+Client: Advanced Homoeo Clinic, Dr. Ramya B.M., BSK 3rd Stage, Bengaluru
+Built with: Vite, three.js, sharp
