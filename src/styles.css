@@ -279,6 +279,7 @@ footer .em{grid-column:1/-1;padding:14px 18px;border-radius:14px;background:rgba
 footer .em a{font-weight:700}
 footer .small{grid-column:1/-1;font-size:12.5px;color:#8fb0a9}
 @media (max-width:900px){footer{grid-template-columns:1fr 1fr}footer>div:first-child{grid-column:1/-1}}
+@media (max-width:600px){footer{grid-template-columns:1fr;gap:26px;padding:48px 22px 104px}footer .fn{font-size:28px}}
 
 /* lightbox */
 dialog.lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;color:#fff}
@@ -302,7 +303,7 @@ html.static .colw{padding:calc(var(--hdr) + 24px) 0 40px}
 html.static .list{position:static;transform:none!important;transition:none}
 html.static .caps,html.static .chnav,html.static .scrolly{display:none}
 html.static .typing{display:none}
-@media (max-width:1099px){html.static .veil{display:block}}
+@media (max-width:1099px){html.static .veil{display:block}html.static .colw.full{-webkit-mask-image:none;mask-image:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- production additions ---------- */
@@ -367,7 +368,39 @@ img{height:auto}
 @keyframes sk{to{opacity:.55}}
 html.static .rv{opacity:1;transform:none}
 .lbp{display:contents}.lb picture img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 30px 80px rgba(0,0,0,.5);min-height:0}.lb figure>*{min-height:0}.rlink{text-decoration:none}.rlink:hover{text-decoration:underline}
-@media (max-width:1099px){html.past #stage.ready{opacity:.12}}
+@media (max-width:1099px){
+  html.past #stage.ready{opacity:0;transition-duration:.45s}
+  /* 3. below the chat the booking card has its own send button: swap the wide message bar for the round WhatsApp button */
+  html.past .bar{transform:translate(-50%,140%)}
+  html.at-end.past .fab{opacity:1;pointer-events:auto;transform:none}
+  /* 6. a single photo never grows taller than the visible part of the chat */
+  .b.media>.ph{max-height:calc(70svh - var(--hdr) - 140px);min-height:180px}
+}
+/* 6. short phones: the 4-photo album uses landscape tiles so it fits with its caption */
+@media (max-width:1099px) and (max-height:760px){
+  .album.four .ph{aspect-ratio:4/3}
+  /* short phones (iPhone SE/8, small Android): a compact welcome card that fits on the first screen; the chapter
+     title, the stethoscope band and its fade arrive once the visitor starts scrolling */
+  .pcover{height:54px}
+  .plogo{width:60px;height:60px;margin-top:-30px}.plogo img{width:48px;height:48px}
+  .pcard h1{font-size:24px;margin-top:6px}
+  .pcard q{font-size:15px;margin-top:8px}
+  .pbtns{margin-top:10px}.pbtns a{padding:6px 4px}
+  .full-btn{margin-top:9px}
+  .list>.pre.day{display:none}
+  html:not(.moved) .mcap{visibility:hidden}
+  html:not(.moved) #stage.ready{opacity:0}
+}
+@media (max-width:1099px){
+  /* first screen: the welcome card (and its signboard photo) shows in full; the fade under the 3D band starts once scrolling */
+  html:not(.moved):not(.static) .colw.full{-webkit-mask-image:none;mask-image:none}
+  /* the booking card is itself the WhatsApp button: keep the round button off it */
+  html.composing .fab,html.at-end.past.composing .fab{opacity:0;pointer-events:none;transform:translateY(20px)}
+  /* timings card: day names and times stay on one line */
+  .hours{width:min(330px,92%)}
+  .hours li{gap:8px;padding:7px 6px}
+  .hours li span{white-space:nowrap}
+}
 
 /* links inside running text are underlined, not told apart by colour alone */
 .b a[href^="tel"],.rlink,footer p a,footer li a{text-decoration:underline;text-underline-offset:2px}

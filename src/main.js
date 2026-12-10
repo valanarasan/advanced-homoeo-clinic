@@ -14,7 +14,8 @@ const beat = () => { TH.beatAt = performance.now(); TH.wake?.(2400); };
 /* header "last seen" line from live hours */
 const st = status(), hs = $("#hs");
 const low = s => s.charAt(0).toLowerCase() + s.slice(1);
-const baseLine = st.open ? "online · " + low(st.label.replace("Open now · ", "open ")) : /^Lunch/.test(st.label) ? "away for lunch · " + low(st.label.replace("Lunch break · ", "")) : "replies in clinic hours · " + low(st.label.replace("Closed · ", ""));
+const narrow = innerWidth < 480;
+const baseLine = st.open ? "online · " + low(st.label.replace("Open now · ", "open ")) : /^Lunch/.test(st.label) ? "away for lunch · " + low(st.label.replace("Lunch break · ", "")) : (narrow ? "closed · " : "replies in clinic hours · ") + low(st.label.replace("Closed · ", ""));
 hs.textContent = baseLine;
 
 /* ticks + timestamps */
@@ -111,7 +112,9 @@ function update() {
   if (isStatic()) {
     const r = attach.getBoundingClientRect();
     TH.remedy = clamp((h * .8 - r.top) / (h * .6)); TH.rest = clamp((h * .2 - r.top) / (h * .6));
-    html.classList.add("at-end");
+    // the message bar appears when the last message comes into view, and leaves with the chat like in story mode
+    html.classList.toggle("at-end", last.getBoundingClientRect().top < h - 90);
+    html.classList.toggle("past", track.getBoundingClientRect().bottom < h * (mob ? .995 : .7));
     items.forEach(el => el.dataset.from === "you" && el.classList.add("read"));
     let ch = 0; chaps.forEach((c, i) => { if (c.getBoundingClientRect().top < h * .5) ch = i + 1; }); setChapter(ch);
     return;
@@ -121,7 +124,7 @@ function update() {
   const fwd = p > lastP; lastP = p;
   const trBottom = tr.bottom;
   html.classList.toggle("moved", p > .25);
-  html.classList.toggle("past", trBottom < h * .7);
+  html.classList.toggle("past", trBottom < h * (mob ? .995 : .7));   // phones: as soon as the pinned chat starts to scroll away
   let clinicShown = 0, typingFor = null, ch = 0;
   items.forEach(el => {
     const on = p >= el._at;
@@ -163,6 +166,8 @@ readHdr(); setFullLabel(); size(); update();
 /* ---------------- Google reviews (fetched when the section gets close) ---------------- */
 const rvRoot = $("[data-reviews]");
 const setRating = (r, n) => { $$("[data-rating]").forEach(el => el.textContent = r.toFixed(1)); if (n) $$("[data-count]").forEach(el => el.textContent = n); };
+const book = $("form.book");
+if (book) new IntersectionObserver(([e]) => html.classList.toggle("composing", e.isIntersecting), { rootMargin: "0px 0px -60px 0px" }).observe(book);
 const rvIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { rvIO.disconnect(); mountReviews(rvRoot, setRating); } }, { rootMargin: "1200px 0px" });
 rvIO.observe(rvRoot);
 

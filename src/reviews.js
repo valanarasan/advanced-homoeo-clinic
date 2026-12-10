@@ -41,7 +41,7 @@ export async function mountReviews(root, onRating) {
   sum.innerHTML = `
     <div class="rvs-num">${rating ? rating.toFixed(1) : "–"}</div>
     <div class="rvs-meta">${rating ? stars(rating, "lg") : ""}<p>${count ? `${count} reviews on Google` : "Reviews on Google"}</p></div>
-    <div class="rvs-act"><a class="btn-g" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">See all on Google ↗</a><a class="btn-o" href="${esc(clinic.writeReviewUrl)}" target="_blank" rel="noopener noreferrer">Write a review</a></div>`;
+    <div class="rvs-act"><a class="btn-g" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">See all on Google\u00a0↗</a><a class="btn-o" href="${esc(clinic.writeReviewUrl)}" target="_blank" rel="noopener noreferrer">Write a review</a></div>`;
 
   if (!reviews.length) {
     list.innerHTML = `<li class="rv in"><div class="b rvb"><p class="rvt">Patients' reviews are on the clinic's Google listing. Read them there, or add your own after your visit 🙏</p><a class="rvl" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">Read reviews on Google ↗</a></div></li>`;
