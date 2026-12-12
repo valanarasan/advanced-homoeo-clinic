@@ -1,10 +1,10 @@
-/* The 3D layer: a stethoscope hanging on a thread beside the chat, a capsule that flies in as an
-   "attachment" and releases globules that form a heart, then both vanish and a red heart takes over and keeps beating.
+/* The 3D layer: a stethoscope hanging on a thread beside the chat, a cloud of white globules (the remedy) that
+   drifts in as an "attachment" and gathers into a heart, then fades as a red heart takes over and keeps beating.
    Performance: the scene is built across several frames (no long tasks), shaders compile off the main thread
    where supported, and frames are drawn only while something moves (scroll, pointer, a heartbeat, the intro sway).
    When nothing changes the loop stops completely. */
 import * as THREE from "three";
-import { studio, stethoscope, capsule, globules, shapes, heart } from "./models.js";
+import { studio, stethoscope, globules, shapes, heart } from "./models.js";
 import { lerp, range, smooth, ease, reduced } from "../clinic.js";
 
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -48,10 +48,9 @@ export async function start(canvas, TH) {
   const knot = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), new THREE.MeshPhysicalMaterial({ color: threadCol, roughness: .4, clearcoat: .6 })); hang.add(knot);
 
   await nextFrame();
-  const cap = capsule(); cap.rotation.order = "XZY"; scene.add(cap);
   const N = mobile ? 220 : 450;
   const glob = globules(N, { radius: .055 }); scene.add(glob);
-  glob.layouts.in = shapes.insideCapsule(N, cap);
+  glob.layouts.in = shapes.cloud(N);
   glob.layouts.heart = shapes.heart(N, 1);
   await nextFrame();
   const red = heart(); red.visible = false; scene.add(red);
@@ -77,7 +76,7 @@ export async function start(canvas, TH) {
         steth: { x: gx, y: h * .12, H: Math.min(h * .6, gw * 1.2) },
         stethR: { x: gx + gw * .22, y: h * .07, H: Math.min(h * .34, gw * .7) },
         from: { x: w + gw * .5, y: h * .2 },
-        cap: { x: gx, y: h * .56, L: Math.min(gw * .4, h * .25) },
+        cloud: { x: gx, y: h * .56, R: Math.min(gw * .2, h * .13) },
         heart: { x: gx, y: h * .62, S: Math.min(gw * .58, h * .34) },
         rest: { x: gx - gw * .16, y: h * .78, S: Math.min(gw * .34, h * .2) }
       };
@@ -87,14 +86,14 @@ export async function start(canvas, TH) {
       steth: { x: w * .8, y: hdr + bh * .04, H: bh * .92 },
       stethR: { x: w * .9, y: hdr - bh * .05, H: bh * .55 },
       from: { x: w + 120, y: hdr },
-      cap: { x: w * .45, y: cy + bh * .06, L: Math.min(w * .3, bh * .42) },
+      cloud: { x: w * .45, y: cy + bh * .06, R: Math.min(w * .15, bh * .22) },
       heart: { x: w * .45, y: cy + bh * .06, S: Math.min(w * .42, bh * .72) },
       rest: { x: w * .42, y: cy + bh * .1, S: Math.min(w * .34, bh * .6) }
     };
   }
   const pop = x => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;   // ease-out with a small overshoot
   const mixP = (a, b, t) => { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; };
-  const capM = new THREE.Matrix4(), heartM = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), eul = new THREE.Euler();
+  const cloudM = new THREE.Matrix4(), heartM = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), eul = new THREE.Euler();
 
   // adaptive quality: if the device can't hold ~50 fps, drop resolution, then shadows
   let frames = 0, acc = 0, lastNow = 0, tier = 0;
@@ -138,7 +137,7 @@ export async function start(canvas, TH) {
     const settling = Math.abs(rem - TH.remedy) > .0005 || Math.abs(rest - TH.rest) > .0005;
     const dt = (performance.now() - TH.beatAt) / 1000, env = dt < 2 ? 1 - dt / 2 : 0;
 
-    // stethoscope steps aside while the capsule has the stage
+    // stethoscope steps aside while the remedy has the stage
     const away = smooth(range(rem, 0, .2)) * (1 - smooth(range(rem, .88, 1)));
     const S = mixP(L.steth, L.stethR, away), sc = S.H * wpp / 5.1;
     hang.scale.setScalar(sc);
@@ -150,25 +149,22 @@ export async function start(canvas, TH) {
     steth.beat(dt, Math.max(env, .12));
     steth.chest.scale.setScalar(1 + .1 * Math.exp(-dt * 6) * (dt >= 0 ? 1 : 0));
 
-    // capsule flies in as an attachment, turns slowly, then leaves
-    const fly = ease(range(rem, 0, .26)), op = range(rem, .3, .62), out = smooth(range(rem, .84, 1));
-    cap.visible = rem > .001 && out < .999;
-    const cx = lerp(L.from.x, L.cap.x, fly) + out * w * .25, cy = lerp(L.from.y, L.cap.y, fly) - out * h * .35;
-    cap.position.set(X(cx), Y(cy) + Math.sin(t * 1.1) * .06, .5);
-    cap.scale.setScalar(L.cap.L * wpp / 2.3 * (1 - out * .9));
-    cap.rotation.set(.35 + my * .15, (1 - fly) * 5 + t * .3 + op * 1.2, lerp(-.4, -1.15, fly));
-    cap.updateMatrixWorld(true);
-    capM.copy(cap.halves.bot.matrixWorld);
+    // the remedy: a loose cloud of globules drifts in as an attachment and turns slowly
+    const fly = ease(range(rem, 0, .3)), out = smooth(range(rem, .84, 1));
+    const cx = lerp(L.from.x, L.cloud.x, fly), cy = lerp(L.from.y, L.cloud.y, fly);
+    pos.set(X(cx), Y(cy) + Math.sin(t * 1.1) * .06, .5); eul.set(.3 + my * .15, t * .25 + (1 - fly) * 3, .2); q.setFromEuler(eul);
+    scl.setScalar(L.cloud.R * wpp * (.35 + .65 * fly));
+    cloudM.compose(pos, q, scl);
 
-    // globules leave the capsule and form a heart; as the capsule leaves they draw in and vanish with it
+    // the globules gather into a heart, then shrink away as the red heart grows in their place
     // the heart starts moving to its resting spot as it appears, so it clears the stethoscope swinging back
     const H = mixP(L.heart, L.rest, smooth(Math.min(1, rest + .85 * range(rem, .88, 1))));
     const hs = H.S * wpp / 2;
     pos.set(X(H.x), Y(H.y), .3); eul.set(0, Math.sin(t * .5) * .25, 0); q.setFromEuler(eul); scl.setScalar(hs * (1 - .45 * out));
     heartM.compose(pos, q, scl);
     const kk = range(rem, .36, .82);
-    glob.visible = rem > .25 && out < .999;
-    if (glob.visible) glob.pose("in", "heart", kk, t, { visible: kk * (1 - out), space: { A: capM, B: heartM }, float: kk > .02 ? .05 : 0, arc: 1.2, stagger: .6 });
+    glob.visible = rem > .001 && out < .999;
+    if (glob.visible) glob.pose("in", "heart", kk, t, { visible: fly * (1 - out), space: { A: cloudM, B: heartM }, float: .05, arc: 1.2, stagger: .6 });
 
     // the red heart grows where the globules were, then settles lower and keeps beating (harder when the clinic replies)
     const hk = range(rem, .88, 1);

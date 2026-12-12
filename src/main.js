@@ -2,7 +2,7 @@ import "@fontsource/gloock/latin-400.css";
 import "@fontsource-variable/dm-sans/opsz.css";
 import "@fontsource/noto-sans-kannada/kannada-500.css";
 import "./styles.css";
-import { clinic, status, wa, wire, clamp, range, reduced } from "./clinic.js";
+import { clinic, status, wa, wire, clamp, range, reduced, lower } from "./clinic.js";
 import { mountReviews } from "./reviews.js";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -29,24 +29,10 @@ $("#typing").classList.add("g");
 /* quick replies, composer concerns, timings */
 const arrow = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 19 19 5m0 0H8m11 0v11" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
 clinic.conditions.forEach(c => {
-  const a = document.createElement("a"); a.dataset.wa = `Hello Dr. Ramya, I'd like to ask about ${c.toLowerCase()} and book a consultation.`; a.innerHTML = `${c}${arrow}`; a.setAttribute("aria-label", `Ask about ${c} on WhatsApp`); $("#qr").appendChild(a);
+  const a = document.createElement("a"); a.dataset.wa = `Hello Dr. Ramya, I'd like to ask about ${lower(c)} and book a consultation.`; a.innerHTML = `${c}${arrow}`; a.setAttribute("aria-label", `Ask about ${c} on WhatsApp`); $("#qr").appendChild(a);
   const l = document.createElement("label"); l.className = "opt"; l.innerHTML = `<input type="checkbox" name="concern" value="${c}"><span>${c}</span>`; $("#concerns").appendChild(l);
 });
 [["Mon – Fri", [1, 2, 3, 4, 5], "9:30 am – 1:30 pm<br>4 pm – 8 pm"], ["Saturday", [6], "9:30 am – 2 pm"], ["Sunday", [0], "Holiday"]].forEach(([d, set, t]) => { const li = document.createElement("li"); if (set.includes(st.day)) li.className = "today"; li.innerHTML = `<span>${d}</span><span>${t}</span>`; $("#hours").appendChild(li); });
-
-/* voice note (visual only) */
-const wave = $("#wave"), hts = [30, 55, 40, 70, 90, 60, 35, 50, 80, 100, 70, 45, 30, 60, 85, 65, 40, 25, 45, 75, 95, 70, 50, 35, 55, 80, 60, 40, 30, 50, 70, 45, 30, 20, 35];
-wave.innerHTML = hts.map((h, i) => `<i style="--h:${h};--i:${i}"></i>`).join("");
-const voice = $("#voice"), play = voice.querySelector(".play"), bars = [...wave.children], vtime = $("#vtime");
-let vt = 0, vi = 0;
-const stopV = () => { clearInterval(vi); vi = 0; voice.classList.remove("playing"); play.setAttribute("aria-label", "Play voice note from Dr. Ramya"); };
-play.addEventListener("click", () => {
-  $("#vt").hidden = false; play.setAttribute("aria-expanded", "true");
-  if (vi) return stopV();
-  voice.classList.add("playing"); play.setAttribute("aria-label", "Pause voice note");
-  if (vt >= 24) vt = 0;
-  vi = setInterval(() => { vt += .25; const k = vt / 24; bars.forEach((b, i) => b.classList.toggle("p", i / bars.length < k)); vtime.textContent = "Dr. Ramya · 0:" + String(Math.floor(vt)).padStart(2, "0"); if (vt >= 24) { stopV(); vtime.textContent = "Dr. Ramya · 0:24"; } }, 250);
-});
 
 /* lightbox: reuses the photo's own <picture>, so the browser picks the 4K source on big/retina screens */
 const lb = $("#lb"), lbPic = $("#lbPic"), lbCap = $("#lbCap");
@@ -77,7 +63,7 @@ wire();
 const track = $("#thread"), list = $("#list"), colw = $("#colw"), typing = $("#typing"), mcap = $("#mcap");
 const items = [...list.children].filter(li => !li.classList.contains("pre") && li !== typing);
 const pres = [...list.querySelectorAll(".pre")];
-const WEIGHT = { chap: .45, you: 1, clinic: 1.5, media: 1.7, voice: 1.8, attach: 5, sys: 1.2 };
+const WEIGHT = { chap: .45, you: 1, clinic: 1.5, media: 1.7, attach: 5, sys: 1.2 };
 let u = .7;
 items.forEach(el => { const ty = el.dataset.from === "clinic" ? .6 : 0; el._s = u; el._at = u + ty; u += WEIGHT[el.dataset.k] || 1; });
 const TOTAL = u + 1.2, attach = $("#attach"), RS = attach._at + .2, RE = RS + 3.8, last = items[items.length - 1];
@@ -136,7 +122,7 @@ function update() {
   });
   let seenClinic = false;
   for (let i = items.length - 1; i >= 0; i--) { const el = items[i]; if (!el.classList.contains("on")) continue; if (el.dataset.from === "clinic") seenClinic = true; if (el.dataset.from === "you") el.classList.toggle("read", seenClinic); }
-  if (typingFor) { list.insertBefore(typing, typingFor); typing.classList.add("on"); typing.classList.toggle("rec", !!typingFor.dataset.rec); hs.textContent = typingFor.dataset.rec ? "recording audio…" : "typing…"; hs.classList.add("typing"); }
+  if (typingFor) { list.insertBefore(typing, typingFor); typing.classList.add("on"); hs.textContent = "typing…"; hs.classList.add("typing"); }
   else { typing.classList.remove("on"); hs.textContent = baseLine; hs.classList.remove("typing"); }
   if (clinicShown > lastClinic && !first) { beat(); const a = $("#hava"); a.classList.remove("thump"); requestAnimationFrame(() => a.classList.add("thump")); }
   lastClinic = clinicShown; first = false;

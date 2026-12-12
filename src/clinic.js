@@ -6,7 +6,10 @@ export const clinic = {
   wa: "919900089007",
   placeId: "ChIJ9dTcPC4-rjsRZNGsSD7QMPI",
   maps: "https://www.google.com/maps/dir/?api=1&destination=12.9272546,77.5512296",
-  conditions: ["Thyroid", "Migraine", "Skin diseases", "Vertigo", "Arthritis", "Diabetes", "PCOD", "Asthma & allergies", "Psychological disorders"],
+  email: "Ramya.bm@gmail.com",
+  fee: "₹250",
+  // Areas of consultation, from the clinic's website content document
+  conditions: ["Thyroid disorders", "Obesity", "IBS", "Arthritis", "Gastritis", "Hair loss", "Respiratory allergies", "Menstrual disorders", "Migraine", "Vertigo", "Digestive disorders", "Skin conditions", "Kidney disorders"],
   // From the clinic signboard. 0 = Sunday. Each slot is [open, close] in minutes after midnight.
   hours: { 0: [], 1: [[570, 810], [960, 1200]], 2: [[570, 810], [960, 1200]], 3: [[570, 810], [960, 1200]], 4: [[570, 810], [960, 1200]], 5: [[570, 810], [960, 1200]], 6: [[570, 840]] }
 };
@@ -50,9 +53,10 @@ export function wire(root = document) {
 function composer(form) {
   const preview = form.querySelector("[data-preview]");
   const build = () => {
-    const f = new FormData(form), who = f.get("who") || "myself", c = f.getAll("concern").filter(Boolean), when = f.get("when"), name = (f.get("name") || "").trim();
+    const f = new FormData(form), who = f.get("who") || "myself", c = f.getAll("concern").filter(Boolean), when = f.get("when"), name = (f.get("name") || "").trim(), date = f.get("date");
     let msg = "Hello Dr. Ramya, " + (name ? "this is " + name + ". " : "") + "I'd like to book a consultation" + (who !== "myself" ? " for my " + who : "") + ".";
     if (c.length) msg += " Concern: " + c.join(", ") + ".";
+    if (date) msg += " Preferred date: " + new Date(date + "T12:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) + ".";
     if (when) msg += " Preferred time: " + when + ".";
     return msg;
   };
@@ -60,3 +64,6 @@ function composer(form) {
   form.addEventListener("input", upd); form.addEventListener("change", upd); upd();
   form.addEventListener("submit", e => { e.preventDefault(); open(wa(build()), "_blank", "noopener"); });
 }
+
+// lower-case a condition for a sentence, keeping abbreviations like IBS
+export const lower = c => c.split(" ").map(w => /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()).join(" ");

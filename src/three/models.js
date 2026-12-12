@@ -1,5 +1,5 @@
 /* Photoreal models for the scene: a studio light environment, a dual-head stethoscope,
-   the remedy capsule and the instanced sugar globules. Units: the stethoscope is ~5.1 tall. */
+   the instanced sugar globules (the remedy) and a beating heart. Units: the stethoscope is ~5.1 tall. */
 import * as THREE from "three";
 import { clamp, ease } from "../clinic.js";
 
@@ -112,35 +112,10 @@ export function stethoscope({ tubing = 0x0b0b0c, accent = 0xd3202f } = {}) {
   return g;
 }
 
-/* --- Capsule: red cap over a blue body, local axis Y, ~2.3 long --- */
-export function capsule({ capColor = 0xd3202f, bodyColor = 0x1546a8, band = 0xd9a740, label = "ADVANCED HOMOEO" } = {}) {
-  const R = .46, T = .035, CYL = .72, overlap = .28;
-  const shell = (r, h) => {
-    const pts = [], n = 28;
-    for (let i = n; i >= 0; i--) { const a = (i / n) * Math.PI / 2; pts.push(new THREE.Vector2(Math.cos(a) * (r - T), h + Math.sin(a) * (r - T))); }
-    pts.push(new THREE.Vector2(r - T, 0), new THREE.Vector2(r - T * .5, -T * .2), new THREE.Vector2(r, 0));
-    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI / 2; pts.push(new THREE.Vector2(Math.cos(a) * r, h + Math.sin(a) * r)); }
-    return new THREE.LatheGeometry(pts, 160);
-  };
-  const gel = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .16, clearcoat: 1, clearcoatRoughness: .04, sheen: .35, sheenColor: 0xffffff, side: THREE.DoubleSide });
-  const g = new THREE.Group(), top = new THREE.Group(), bot = new THREE.Group();
-  top.add(mesh(shell(R + .012, CYL * .62), gel(capColor)));
-  const botM = mesh(shell(R, CYL), gel(bodyColor)); botM.rotation.x = Math.PI; bot.add(botM);
-  const printTex = canvasTex(2048, 160, (c, w, h) => { c.fillStyle = "rgba(255,255,255,.95)"; c.font = "700 84px Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; for (let k = 0; k < 3; k++) c.fillText(label, w * (k + .5) / 3, h / 2 + 4); });
-  const print = new THREE.Mesh(new THREE.CylinderGeometry(R + .003, R + .003, .16, 160, 1, true), new THREE.MeshPhysicalMaterial({ map: printTex, transparent: true, roughness: .3, clearcoat: 1, depthWrite: false }));
-  print.position.y = -CYL * .55; bot.add(print);
-  const ring = mesh(new THREE.TorusGeometry(R + .016, .012, 16, 160), new THREE.MeshPhysicalMaterial({ color: band, metalness: 1, roughness: .2 }));
-  ring.rotation.x = Math.PI / 2; ring.position.y = .02; top.add(ring);
-  top.position.y = -overlap;
-  g.add(top, bot);
-  g.userData = { inner: { radius: R - T - .02, top: CYL * .62 + R * .6 - overlap, bottom: -CYL - R * .6 } };
-  g.halves = { top, bot };
-  return g;
-}
-
 /* --- Globule layouts --- */
 export const shapes = {
-  insideCapsule(n, cap) { const { radius, top, bottom } = cap.userData.inner, out = []; for (let i = 0; i < n; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * radius * .82; out.push(V(Math.cos(a) * r, bottom * .6 + rnd() * (top - bottom * .6), Math.sin(a) * r)); } return out; },
+  // a loose clump, radius ~1, denser in the middle
+  cloud(n) { const out = []; for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * 6.283, r = Math.cbrt(rnd()) ** 1.4, c = Math.sqrt(1 - u * u); out.push(V(Math.cos(a) * c * r, u * r, Math.sin(a) * c * r)); } return out; },
   heart(n, s = 1.6) { const out = []; for (let i = 0; i < n; i++) { const t = rnd() * 6.283, k = Math.sqrt(rnd()); const x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); out.push(V(x / 16 * s * k, y / 16 * s * k + .2, (rnd() - .5) * .5)); } return out; }
 };
 
