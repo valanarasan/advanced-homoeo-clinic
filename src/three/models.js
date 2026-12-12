@@ -1,7 +1,6 @@
 /* Photoreal models for the scene: a studio light environment, a dual-head stethoscope,
-   the instanced sugar globules (the remedy) and a beating heart. Units: the stethoscope is ~5.1 tall. */
+   and a beating heart. Units: the stethoscope is ~5.1 tall. */
 import * as THREE from "three";
-import { clamp, ease } from "../clinic.js";
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; return o; };
@@ -110,39 +109,6 @@ export function stethoscope({ tubing = 0x0b0b0c, accent = 0xd3202f } = {}) {
   // heartbeat rings on the diaphragm: call each frame with elapsed seconds and a 0..1 strength
   g.beat = (time, k = 1) => pulses.forEach((pm, i) => { const ph = (time * 1.15 + i * .5) % 1; pm.scale.setScalar(1 + ph * 1.7); pm.material.opacity = (1 - ph) * .85 * k; });
   return g;
-}
-
-/* --- Globule layouts --- */
-export const shapes = {
-  // a loose clump, radius ~1, denser in the middle
-  cloud(n) { const out = []; for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * 6.283, r = Math.cbrt(rnd()) ** 1.4, c = Math.sqrt(1 - u * u); out.push(V(Math.cos(a) * c * r, u * r, Math.sin(a) * c * r)); } return out; },
-  heart(n, s = 1.6) { const out = []; for (let i = 0; i < n; i++) { const t = rnd() * 6.283, k = Math.sqrt(rnd()); const x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); out.push(V(x / 16 * s * k, y / 16 * s * k + .2, (rnd() - .5) * .5)); } return out; }
-};
-
-/* --- Globules: instanced sugar pills that morph between layouts --- */
-export function globules(n = 400, { radius = .055, color = 0xfbfaf6 } = {}) {
-  const mat = new THREE.MeshPhysicalMaterial({ color, roughness: .45, sheen: .7, sheenRoughness: .6, sheenColor: 0xffffff, clearcoat: .3, clearcoatRoughness: .4 });
-  const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 28, 18), mat, n);
-  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.castShadow = true;
-  const size = [], phase = [], order = [];
-  for (let i = 0; i < n; i++) { size.push(radius * (.8 + rnd() * .4)); phase.push(rnd() * 6.283); order.push(rnd()); }
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
-  im.layouts = {};
-  im.pose = (A, B, k, time = 0, { float = .06, visible = 1, stagger = .55, space = null, arc = .6 } = {}) => {
-    const LA = im.layouts[A], LB = im.layouts[B || A];
-    for (let i = 0; i < n; i++) {
-      const ki = ease(clamp(k * (1 + stagger) - order[i] * stagger));
-      a.copy(LA[i]); if (space && space.A) a.applyMatrix4(space.A);
-      b.copy(LB[i]); if (space && space.B) b.applyMatrix4(space.B);
-      p.lerpVectors(a, b, ki);
-      const bend = Math.sin(ki * Math.PI) * arc * (order[i] - .5); p.x += bend; p.z += bend * .6;
-      const f = float * Math.sin(time * .9 + phase[i]); p.y += f; p.x += f * .4 * Math.cos(phase[i]);
-      s.setScalar(size[i] * ease(clamp(visible * (1 + stagger) - order[i] * stagger)));
-      m.compose(p, q, s); im.setMatrixAt(i, m);
-    }
-    im.instanceMatrix.needsUpdate = true;
-  };
-  return im;
 }
 
 /* --- Heart: a smooth, glossy red heart from Taubin's implicit surface

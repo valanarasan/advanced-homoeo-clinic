@@ -139,41 +139,45 @@
     "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwBACdASoYABIAPu1oqk8ppiOiMBgIATAdiWcAxNgNcRpW9FIC2NCDqDwWlxvfPSAA/usFakVGYatI13cx9sr4ZbHNNngG8ZfFNUtu1RaXn2ydgc0L3zw9U87jDPVgxYrz6IAA"
   },
   "cert-registration": {
-    "width": 1600,
-    "height": 2000,
-    "widths": [
-      480,
-      800,
-      1200,
-      1600
-    ],
-    "color": "rgb(248,248,248)",
-    "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQBACdASoYAB4APu1gqk6ppSOiMBgMATAdiWMAt7g0b2xTZOUwAcmRCxvsWO7kgAD9AnP7QygYXL1CfzkaOLl4VCxZBx0kKfiRWU6Bj6MxuIT5ireT1+rlo709ZIrHBDXuIrYVUf1y2vZYRxK72+AA"
-  },
-  "cert-nutrition": {
-    "width": 2000,
-    "height": 1600,
+    "width": 2940,
+    "height": 3840,
     "widths": [
       480,
       800,
       1200,
       1600,
-      2000
+      2400,
+      2940
     ],
     "color": "rgb(232,232,232)",
-    "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQBACdASoYABMAPtVWok2oJKMiN+gBABqJZQDImC1t9sMY+xOOO7KHeyL9ruv8AAD+jTz3PYpm0b0fJefPkm2ctdZU/PrF1r1Qc7fGYDcgNPBA7jjo51IRRwAAAA=="
+    "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwBACdASoYAB8APuViqE2pJaQiMAwBIByJYwDE2CHfS9T8MYXhGuiKD1Cw0BYAAP7XCiaSR8BaRq3Y6GD36Gg90RAwaHLoztJ8cC4IrKbDbqJg786LGpGbbPZ64Grxq5RR8wkSSwnuSAAA"
   },
-  "cert-bach": {
-    "width": 2000,
-    "height": 1530,
+  "cert-nutrition": {
+    "width": 3840,
+    "height": 2960,
     "widths": [
       480,
       800,
       1200,
       1600,
-      2000
+      2400,
+      3840
     ],
-    "color": "rgb(248,248,248)",
-    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoYABIAPu1iq1AppSOisBgIATAdiWMAyJgPRxT4w+sJGQAA/urcKTIQlhV0Gk+1i9UT5sbSCRAJfxLBKnCgKoczboxzbAaaeBPvP9B4AAA="
+    "color": "rgb(216,216,216)",
+    "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQBACdASoYABMAPtVWok2oJKMiN+gBABqJYwC+wDOZ9mlXs5b/8X8bIhzXGRUeAAD8pncE2i1wGjCz9dulAwaSkmeRRjF5SRjcP1Tf8k7OhMZAbiXNOlaqVaENGAkGAagmVRueTCAAAA=="
+  },
+  "cert-bach": {
+    "width": 3840,
+    "height": 2866,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400,
+      3840
+    ],
+    "color": "rgb(248,200,248)",
+    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwAwCdASoYABIAPu1mq08ppaOiKA1RMB2JTT4p22EAGzhyDwrtQAD+7s2AZ15kYDM7pvkqPSgBqGoi8o4RKbNW+lM04igef0v4OFOjoyUFHFgYAAA="
   }
 }

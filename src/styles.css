@@ -156,9 +156,9 @@ html.static .hint,html.moved .hint{opacity:0}
 /* certificates: one row, each tile as wide as its own shape, so nothing is cropped */
 .album.certs{display:flex;gap:3px}
 .album.certs .ph{aspect-ratio:auto;height:auto}
-.album.certs .ph:nth-child(1){flex:4 1 0;aspect-ratio:4/5}
-.album.certs .ph:nth-child(2){flex:6.25 1 0;aspect-ratio:5/4}
-.album.certs .ph:nth-child(3){flex:6.536 1 0;aspect-ratio:2000/1530}
+.album.certs .ph:nth-child(1){flex:.7656 1 0;aspect-ratio:2940/3840}
+.album.certs .ph:nth-child(2){flex:1.2973 1 0;aspect-ratio:3840/2960}
+.album.certs .ph:nth-child(3){flex:1.3398 1 0;aspect-ratio:3840/2866}
 .album.certs .ph img{object-fit:cover}
 /* rich cards */
 .card-h{font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--teal);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 4px}
@@ -190,7 +190,7 @@ html.static .hint,html.moved .hint{opacity:0}
 .hnote{font-size:12.5px;color:var(--mute);padding:2px 8px}
 .hours .fee{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:2px 0 6px;padding:8px;border-top:1px dashed rgba(7,94,84,.2);font-size:14px}
 .hours .fee b{font-size:16px;color:var(--teal)}
-/* attachment (the 3D remedy moment) */
+/* attachment (the remedy card; the 3D heart appears with it) */
 .attach{width:min(330px,86%)}
 .att{display:flex;gap:12px;align-items:center;padding:8px;border-radius:9px;background:linear-gradient(135deg,#f6f7f7,#eef3f1)}
 .mini{width:54px;height:54px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:0 0 auto;box-shadow:inset 0 0 0 1px #e4e9e7}
@@ -198,9 +198,6 @@ html.static .hint,html.moved .hint{opacity:0}
 .mini i::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 62%,#fff 0 4.4px,transparent 5px),radial-gradient(circle at 64% 64%,#fff 0 4.4px,transparent 5px),radial-gradient(circle at 49% 36%,#fff 0 4.4px,transparent 5px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .att strong{display:block;font-size:15px}
 .att span{font-size:12.5px;color:var(--mute)}
-.att span .dsk{display:inline}.att span .mob{display:none}
-@media (max-width:1099px){.att span .dsk{display:none}.att span .mob{display:inline}}
-html.static .att span .dsk,html.static .att span .mob{display:none}
 /* quick replies */
 .qr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-width:84%}
 .qr a{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#027eb5;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 1px .5px rgba(11,20,26,.13);transition:transform .3s var(--ease),background .3s}
@@ -286,7 +283,6 @@ dialog.lb::backdrop{background:rgba(8,16,15,.92);backdrop-filter:blur(6px)}
 .no3d .fallback{display:block;position:fixed;right:0;top:0;bottom:0;width:calc((100% - var(--col))/2);z-index:1;pointer-events:none}
 .fallback .fc{position:absolute;left:50%;top:44%;width:110px;height:110px;margin-left:-55px;background:#c4122f;transform:rotate(-45deg);border-radius:0 0 0 14px;box-shadow:0 30px 60px -20px rgba(196,18,47,.55)}
 .fallback .fc::before,.fallback .fc::after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:#c4122f}.fallback .fc::before{top:-55px;left:0}.fallback .fc::after{left:55px;top:0}
-.fallback .dots{position:absolute;left:50%;top:62%;width:180px;margin-left:-90px;height:80px;background:radial-gradient(circle,#fff 5px,transparent 6px) 0 0/22px 22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
 @media (max-width:1099px){.no3d .fallback{display:none}}
 
 /* static (reduced motion or "show the whole chat") */
