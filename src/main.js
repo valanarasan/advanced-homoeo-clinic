@@ -26,6 +26,13 @@ let prev = null;
 $$("#list>li").forEach(li => { const f = li.classList.contains("msg") && !li.classList.contains("typing") ? li.dataset.from : null; if (f && f !== prev) li.classList.add("g"); prev = f; });
 $("#typing").classList.add("g");
 
+/* the AHC logo: back to the top of a fresh page (the story restarts from the first message) */
+$("[data-home]").addEventListener("click", e => {
+  e.preventDefault();
+  history.scrollRestoration = "manual"; scrollTo(0, 0);
+  location.replace(location.pathname + location.search);
+});
+
 /* quick replies, composer concerns, timings */
 const arrow = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 19 19 5m0 0H8m11 0v11" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
 clinic.conditions.forEach(c => {

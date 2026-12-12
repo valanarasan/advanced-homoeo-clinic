@@ -20,7 +20,8 @@ main,footer{position:relative;z-index:2}
 .top{position:fixed;top:0;left:0;right:0;height:var(--hdr);z-index:40;background:var(--teal);color:#fff;display:grid;grid-template-columns:1fr minmax(0,var(--col)) 1fr;align-items:center;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
 .top .gl{padding-left:clamp(20px,3vw,44px);font-size:13px;opacity:.85;display:flex;gap:18px}
 .top .gl a{text-decoration:none}.top .gl a:hover{text-decoration:underline}
-.top .gl b{font-family:Gloock,serif;font-weight:400;font-size:20px;letter-spacing:.01em;opacity:1}
+.top .gl .brand{font-family:Gloock,serif;font-weight:400;font-size:20px;letter-spacing:.01em;opacity:1;cursor:pointer;transition:opacity .2s}
+.top .gl a.brand:hover{text-decoration:none;opacity:.75}
 .chead{display:flex;align-items:center;gap:12px;padding:0 14px;min-width:0}
 .ava{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:0 0 auto;position:relative;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
 .ava img{width:34px;height:34px;object-fit:contain}
