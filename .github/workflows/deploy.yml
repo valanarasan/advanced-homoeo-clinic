@@ -31,6 +31,8 @@ jobs:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
         run: npm run reviews
       - run: npm run build
+      - name: Add the design-review pages (GitHub Pages only, never the live site)
+        run: node scripts/review.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

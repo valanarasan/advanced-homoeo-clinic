@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Advanced Homoeo Clinic · Design 1, Emblem</title>
+<meta name="theme-color" content="#0d5293">
+<link rel="icon" href="../../img/logo-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@500&family=Instrument+Sans:wght@400;500;600&family=Libre+Caslon+Text:ital@1&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+  <a class="brand" href="#home"><img src="../../img/logo-192.webp" width="192" height="192" alt=""><span>Advanced Homoeo Clinic</span></a>
+  <button class="burger" type="button" data-menu aria-controls="nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+  <nav id="nav" aria-label="Main">
+    <a href="#home">Home</a><a href="#about">About Clinic</a><a href="#doctor">Doctor</a><a href="#treatments">Treatments</a><a href="#timings">Timings</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="btn gold sm" href="#appointment">Book an Appointment</a>
+</header>
+
+<main id="main">
+<section class="hero" id="home">
+  <div class="field" aria-hidden="true"></div>
+  <svg class="emblem" viewBox="0 0 1000 1002" aria-hidden="true">{{emblem}}</svg>
+  <div class="hero-in">
+    <h1><span>Personalised homeopathic care</span> <em>for your health &amp; well-being</em></h1>
+    <p>At Advanced Homoeo Clinic, we focus on understanding individual health concerns and providing personalised homeopathic consultations, with attention to dietary habits and lifestyle.</p>
+    <div class="cta"><a class="btn gold" href="#appointment">Book an Appointment</a><a class="btn ghost" href="tel:+919900089007">Call Now: 99000 89007</a></div>
+  </div>
+  <div class="hero-foot"><span data-status>Monday to Saturday</span><span>Banashankari 3rd Stage, Bengaluru</span><span lang="kn">ಅಡ್ವಾನ್ಸ್‌ಡ್ ಹೋಮಿಯೋ ಕ್ಲಿನಿಕ್</span></div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <h2 class="sm-h">About the clinic</h2>
+    <p class="say" data-words>Advanced Homoeo Clinic is located in Banashankari, Bengaluru. The clinic’s consultation approach focuses on understanding each patient’s health concerns, relevant history, dietary habits and lifestyle factors.</p>
+  </div>
+  <figure class="iris" data-iris><pic name="clinic-front" sizes="100vw" alt="The clinic’s front, with its Kannada and English signboard above the balcony"/></figure>
+  <div class="wrap why">
+    <div data-in><h2>Why choose Advanced Homoeo Clinic?</h2><p>The aim is to provide individual attention and professional consultation in a welcoming clinic environment.</p></div>
+    <ul data-in>
+      <li>17 years of homeopathic practice experience</li><li>Qualified homeopathic practitioner</li><li>Individual patient consultation</li><li>Guidance on nutrition and lifestyle</li><li>Clinic located in Banashankari, Bengaluru</li>
+    </ul>
+  </div>
+</section>
+
+<section class="doctor" id="doctor">
+  <div class="wrap doc-grid">
+    <figure class="portrait" data-in><pic name="doctor-portrait" sizes="(max-width:900px) 92vw, 40vw" alt="Dr. Ramya B.M., smiling, with a stethoscope around her neck"/></figure>
+    <div class="doc-text">
+      <h2 data-in>Dr. Ramya B.M. <em>B.H.M.S.</em></h2>
+      <p class="lead" data-in>A Bengaluru-based homeopathic practitioner with 17 years of experience in homeopathic practice.</p>
+      <p data-in>Her consultation approach focuses on understanding individual health concerns and providing personalised consultation and guidance, including attention to dietary habits and lifestyle factors.</p>
+      <h3 data-in>Qualifications</h3>
+      <ul class="quals">
+        <li data-in><button type="button" data-zoom="Registration, Karnataka Board of Homoeopathic System of Medicine. Reg. No. A9398."><pic name="cert-registration" sizes="90px" alt="Registration certificate"/></button><div><strong>Bachelor of Homoeopathic Medicine and Surgery (B.H.M.S.)</strong><span>Government Homoeopathic Medical College, Bangalore. Reg. No. A9398</span></div></li>
+        <li data-in><button type="button" data-zoom="Diploma in Applied Nutrition"><pic name="cert-nutrition" sizes="90px" alt="Applied nutrition certificate"/></button><div><strong>Diploma in Applied Nutrition</strong></div></li>
+        <li data-in><button type="button" data-zoom="Certification in Bach Flower Remedies"><pic name="cert-bach" sizes="90px" alt="Bach Flower Remedies certificate"/></button><div><strong>Certification in Bach Flower Remedies</strong></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="treat" id="treatments">
+  <div class="wrap">
+    <div class="treat-top"><h2 data-in>Areas of <em>consultation</em></h2><p data-in>The clinic offers consultations for a range of health concerns. Please contact the clinic to enquire about consultation suitability and availability.</p></div>
+    <p class="hint" id="pick-hint">Tap a concern to add it to your appointment request.</p>
+    <div class="flow" role="group" aria-labelledby="pick-hint" data-flow></div>
+    <div class="picked" data-picked><span aria-live="polite" data-picked-text></span><a class="btn gold" href="#appointment">Book an Appointment</a></div>
+  </div>
+</section>
+
+<section class="times" id="timings">
+  <div class="wrap times-grid">
+    <div data-in>
+      <h2>Consultation fee &amp; clinic timings</h2>
+      <p class="fee">₹250</p><p class="fee-l">Consultation fee</p>
+      <p class="stat" data-status></p>
+    </div>
+    <div class="week" data-week data-in></div>
+  </div>
+</section>
+
+<section class="appt" id="appointment">
+  <div class="wrap appt-grid">
+    <div class="appt-l" data-in><h2>Request an <em>appointment</em></h2><p>Tell us when you would like to come. The clinic team will contact you to confirm availability.</p><p>Prefer to talk? <a href="tel:+919900089007">Call 99000 89007</a></p></div>
+    <div>
+    <form id="book-form" novalidate data-in>
+      <div class="fld"><label for="f-name">Patient name</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="name-err"><p class="err" id="name-err"></p></div>
+      <div class="fld"><label for="f-phone">Mobile number</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="phone-err"><p class="err" id="phone-err"></p></div>
+      <div class="fld"><label for="f-date">Preferred date</label><input id="f-date" name="date" type="date" required aria-describedby="date-err"><p class="err" id="date-err"></p></div>
+      <div class="fld"><label for="f-time">Preferred time</label><select id="f-time" name="time" required aria-describedby="time-err"><option value="">Choose a time</option></select><p class="err" id="time-err"></p></div>
+      <div class="fld wide"><label for="f-email">Email address <small>optional</small></label><input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="email-err"><p class="err" id="email-err"></p></div>
+      <div class="fld wide"><label for="f-reason">Reason for consultation <small>optional</small></label><input id="f-reason" name="reason"></div>
+      <div class="fld wide"><label for="f-msg">Message <small>optional</small></label><textarea id="f-msg" name="message" rows="2"></textarea></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn blue" type="submit">Request an Appointment</button>
+    </form>
+    <div class="done" id="book-done" tabindex="-1" hidden>
+      <svg viewBox="0 0 1000 1002" aria-hidden="true">{{emblem}}</svg>
+      <p class="lead">Thank you for contacting Advanced Homoeo Clinic. Your appointment request has been received. The clinic team will contact you to confirm availability.</p>
+      <p data-when></p><a class="btn blue" data-wa target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>
+      <p class="note">Design preview: this form is not connected yet, so nothing was sent.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap con-grid">
+    <div data-in>
+      <h2>Contact &amp; location</h2>
+      <address>Unit No. 007, 92/7, Royal Avenue,<br>Kathreguppe, Banashankari 3rd Stage,<br>Bengaluru, Karnataka 560085</address>
+      <p>Next to Big Bazaar.</p>
+      <p class="big"><a href="tel:+919900089007">99000 89007</a><a href="mailto:Ramya.bm@gmail.com">Ramya.bm@gmail.com</a></p>
+      <div class="cta"><a class="btn blue" href="tel:+919900089007">Call Now</a><a class="btn line" href="https://wa.me/919900089007" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="btn line" href="https://maps.app.goo.gl/1QAGAgEoysm8AqUR7" target="_blank" rel="noopener noreferrer">Get Directions</a></div>
+    </div>
+    <div class="map" data-in><iframe title="Map showing Advanced Homoeo Clinic in Banashankari" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=12.9272546,77.5512296&z=16&output=embed"></iframe></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <svg viewBox="0 0 1000 1002" aria-hidden="true" data-in>{{emblem}}</svg>
+      <p><strong>Advanced Homoeo Clinic</strong><br>Banashankari, Bengaluru<br><a href="tel:+919900089007">99000 89007</a></p>
+      <nav aria-label="Footer"><a href="#home">Home</a><a href="#about">About Clinic</a><a href="#doctor">Doctor</a><a href="#treatments">Treatments</a><a href="#timings">Timings</a><a href="#contact">Contact</a></nav>
+    </div>
+    <div class="foot-end"><span>Copyright © 2026 Advanced Homoeo Clinic. All Rights Reserved.</span><span><button type="button" data-open="#privacy">Privacy Policy</button><button type="button" data-open="#disclaimer">Medical Disclaimer</button></span></div>
+  </div>
+</footer>
+
+<div class="bar"><a href="tel:+919900089007">Call</a><a href="https://wa.me/919900089007" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="g" href="#appointment">Book</a></div>
+
+<dialog id="zoom" aria-label="Certificate"><figure></figure><p></p><button type="button" data-close>Close</button></dialog>
+<dialog id="privacy" class="txt" aria-labelledby="pv"><h2 id="pv">Privacy Policy</h2><p>The details you enter in the appointment form are used only to contact you and arrange your visit. Please do not include sensitive medical information in the form.</p><p class="note">Draft wording, for the clinic to approve.</p><button type="button" data-close>Close</button></dialog>
+<dialog id="disclaimer" class="txt" aria-labelledby="md"><h2 id="md">Medical Disclaimer</h2><p>The information on this website is general and does not replace a consultation with a qualified practitioner. In a medical emergency, go to the nearest hospital.</p><p class="note">Draft wording, for the clinic to approve.</p><button type="button" data-close>Close</button></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
